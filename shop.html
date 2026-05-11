@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickShop | India Pro Edition</title>
+    <style>
+        :root { 
+            --neon-violet: #8b5cf6; 
+            --neon-glow: rgba(139, 92, 246, 0.3);
+            --midnight: #0f172a; 
+            --bg-soft: #f8fafc; 
+            --text-main: #1e293b; 
+            --success: #22c55e; 
+            --star: #fbbf24;
+            --danger: #ef4444;
+        }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: var(--bg-soft); color: var(--text-main); }
+
+        /* HERO SECTION */
+        .hero-banner {
+            width: 100%; height: 350px;
+            background: linear-gradient(45deg, #0f172a, #1e1b4b);
+            display: flex; align-items: center; justify-content: center;
+            color: white; text-align: center; position: relative; overflow: hidden;
+            border-bottom: 4px solid var(--neon-violet);
+        }
+        .hero-content h1 { font-size: 42px; margin: 0; text-transform: uppercase; letter-spacing: 2px; }
+        .hero-content h1 span { color: var(--neon-violet); text-shadow: 0 0 15px var(--neon-violet); }
+        .hero-content p { font-size: 18px; color: #94a3b8; margin: 10px 0 20px; }
+        .hero-btn { background: var(--neon-violet); color: white; padding: 12px 30px; border-radius: 50px; text-decoration: none; font-weight: bold; box-shadow: 0 0 15px var(--neon-glow); cursor: pointer; border: none; }
+
+        /* TRUST BAR */
+        .trust-bar {
+            background: white; padding: 20px 5%; display: flex; justify-content: space-around;
+            border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; gap: 20px;
+        }
+        .trust-item { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: #475569; }
+        .trust-icon { font-size: 20px; color: var(--neon-violet); }
+
+        /* LOGIN SCREEN */
+        #login-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--midnight); z-index: 9000;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .login-card {
+            background: white; padding: 40px; border-radius: 24px; width: 380px;
+            box-shadow: 0 0 40px var(--neon-violet); border: 3px solid var(--neon-violet);
+        }
+        .login-input { width: 100%; padding: 14px; margin: 12px 0; border: 2px solid #e2e8f0; border-radius: 10px; box-sizing: border-box; outline: none; }
+
+        /* HEADER */
+        header { 
+            background: var(--midnight); color: white; padding: 12px 5%; 
+            display: flex; align-items: center; justify-content: space-between; 
+            border-bottom: 3px solid var(--neon-violet); position: sticky; top: 0; z-index: 1000; 
+            box-shadow: 0 4px 15px var(--neon-glow); gap: 20px; 
+        }
+        .logo { font-size: 22px; font-weight: 900; cursor: pointer; letter-spacing: 1px; min-width: 150px; }
+        .logo span { color: var(--neon-violet); text-shadow: 0 0 10px var(--neon-violet); }
+        .search-input { width: 100%; padding: 10px 15px; border-radius: 8px; border: 2px solid var(--neon-violet); outline: none; background: #fff; }
+
+        .header-actions { display: flex; align-items: center; gap: 25px; min-width: 200px; justify-content: flex-end; }
+        .profile-icon { width: 35px; height: 35px; background: var(--neon-violet); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; }
+        
+        .profile-dropdown {
+            position: absolute; top: 45px; right: 0; background: white; color: var(--midnight);
+            width: 180px; border-radius: 12px; border: 2px solid var(--neon-violet);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2); display: none; overflow: hidden; z-index: 2000;
+        }
+        .profile-dropdown.show { display: block; }
+        .profile-item { padding: 12px 20px; font-size: 14px; font-weight: 600; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
+
+        .category-nav { background: white; border-bottom: 1px solid #e2e8f0; padding: 0 5%; display: flex; gap: 25px; position: sticky; top: 60px; z-index: 900; overflow-x: auto; }
+        .cat-item { padding: 15px 5px; font-size: 13px; font-weight: 600; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; color: #64748b; }
+
+        /* ── SMOOTH PAGE TRANSITIONS (NEW) ── */
+        .view {
+            display: none; padding: 25px 5%; max-width: 1200px; margin: 0 auto;
+            opacity: 0; transform: translateY(16px);
+            transition: opacity 0.35s ease, transform 0.35s ease;
+            pointer-events: none;
+        }
+        .view.active {
+            display: block;
+            pointer-events: auto;
+        }
+        .view.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 25px; margin-top: 30px; }
+        .card { background: white; padding: 20px; border-radius: 16px; border: 2.5px solid var(--neon-violet); transition: 0.3s; position: relative; }
+        .card img { width: 100%; height: 160px; object-fit: contain; cursor: pointer; }
+        .stars { color: var(--star); font-size: 14px; margin-top: 5px; }
+
+        /* QTY CONTROLS ON CARD */
+        .card-qty-box { display: flex; align-items: center; justify-content: space-between; margin-top: 15px; background: #f1f5f9; padding: 5px; border-radius: 8px; }
+        .stock-label { font-size: 11px; font-weight: bold; color: #64748b; margin-top: 5px; display: block; }
+        .out-of-stock { color: var(--danger); }
+
+        /* PROFILE & VIP PROGRESS */
+        .profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .profile-stat-card { background: #fff; border: 1.5px solid #e2e8f0; padding: 25px; border-radius: 15px; }
+        .vip-card { border: 2px solid var(--neon-violet); box-shadow: 0 0 15px var(--neon-glow); }
+        .info-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #f1f5f9; }
+        
+        .xp-progress-bg { background: #e2e8f0; height: 10px; border-radius: 10px; margin: 15px 0; overflow: hidden; }
+        .xp-progress-fill { background: var(--neon-violet); height: 100%; width: 0%; transition: 0.5s ease; box-shadow: 0 0 10px var(--neon-violet); }
+
+        .timeline { position: relative; margin-top: 20px; padding-left: 30px; border-left: 3px solid #e2e8f0; }
+        .timeline-item { position: relative; margin-bottom: 30px; }
+        .timeline-dot { position: absolute; left: -38px; top: 0; width: 14px; height: 14px; background: #cbd5e1; border: 3px solid white; border-radius: 50%; }
+        .reached .timeline-dot { background: var(--neon-violet); box-shadow: 0 0 10px var(--neon-violet); }
+        /* PROFESSIONAL COUPON CARD */
+        .coupon-card {
+            display: none; margin-top: 12px;
+            background: linear-gradient(135deg, #1e1b4b, #2e1065);
+            border: 2px dashed var(--star); border-radius: 14px;
+            padding: 14px 18px; position: relative; overflow: hidden;
+        }
+        .coupon-card::before {
+            content: ''; position: absolute; left: -10px; top: 50%; transform: translateY(-50%);
+            width: 20px; height: 20px; background: var(--bg-soft); border-radius: 50%;
+        }
+        .coupon-card::after {
+            content: ''; position: absolute; right: -10px; top: 50%; transform: translateY(-50%);
+            width: 20px; height: 20px; background: var(--bg-soft); border-radius: 50%;
+        }
+        .coupon-badge { font-size: 10px; font-weight: 800; color: var(--star); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+        .coupon-code-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .coupon-code-text { font-family: monospace; font-size: 22px; font-weight: 900; color: white; letter-spacing: 3px; }
+        .coupon-desc { font-size: 11px; color: #c4b5fd; margin-top: 4px; }
+        .coupon-copy-btn {
+            background: var(--star); color: #1e293b; border: none; padding: 6px 14px;
+            border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer;
+            white-space: nowrap; transition: 0.2s; flex-shrink: 0;
+        }
+        .coupon-copy-btn:hover { background: #f59e0b; transform: scale(1.05); }
+        .coupon-apply-btn {
+            display: block; width: 100%; margin-top: 10px; background: var(--neon-violet);
+            color: white; border: none; padding: 8px; border-radius: 8px;
+            font-size: 12px; font-weight: 700; cursor: pointer; letter-spacing: 1px;
+            transition: 0.2s;
+        }
+        .coupon-apply-btn:hover { background: #7c3aed; }
+        .expiry-timer { font-size: 11px; color: var(--danger); font-weight: bold; display: block; margin-top: 5px; }
+
+        .btn-violet { background: var(--neon-violet); color: white; border: none; padding: 16px; border-radius: 10px; width: 100%; cursor: pointer; font-weight: 800; text-transform: uppercase; transition: 0.3s; }
+        .qty-btn { background: white; border: 1px solid var(--neon-violet); padding: 4px 10px; cursor: pointer; border-radius: 6px; font-weight: bold; }
+        .restock-btn { background: #1e293b; color: white; border: none; padding: 5px 10px; border-radius: 5px; font-size: 10px; cursor: pointer; margin-top: 5px; }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.9); display: none; align-items: center; justify-content: center; z-index: 3000; }
+        #success-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--midnight); color: white; display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 4000; text-align: center; }
+
+        .pay-option { border: 2px solid #e2e8f0; padding: 15px; border-radius: 12px; margin-bottom: 10px; cursor: pointer; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+
+        @media print { body * { display: none !important; } #receipt-print, #receipt-print * { display: block !important; } }
+
+        /* ── SIZE & COLOR SELECTOR ── */
+        .size-selector { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 15px; }
+        .size-btn { padding: 7px 16px; border: 2px solid #e2e8f0; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 13px; background: white; transition: 0.2s; color: var(--text-main); }
+        .size-btn.selected { border-color: var(--neon-violet); background: #ede9fe; color: var(--neon-violet); }
+        .color-selector { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0 15px; }
+        .color-swatch { width: 30px; height: 30px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; transition: 0.2s; box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
+        .color-swatch.selected { border-color: var(--midnight) !important; transform: scale(1.2); box-shadow: 0 0 0 2px white, 0 0 0 4px var(--neon-violet); }
+
+        /* ── STICKY ADD TO BAG BAR ── */
+        #sticky-bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 2500; background: var(--midnight); color: white; padding: 14px 5%; display: flex; align-items: center; justify-content: space-between; gap: 15px; border-top: 3px solid var(--neon-violet); transform: translateY(120%); transition: transform 0.35s cubic-bezier(.4,0,.2,1); box-shadow: 0 -6px 25px rgba(0,0,0,0.4); }
+        #sticky-bar.show { transform: translateY(0); }
+        #sticky-bar .sb-name { font-weight: 700; font-size: 15px; flex: 1; }
+        #sticky-bar .sb-price { color: var(--neon-violet); font-weight: 900; font-size: 18px; }
+        #sticky-bar .sb-btn { background: var(--neon-violet); color: white; border: none; padding: 11px 26px; border-radius: 8px; font-weight: 800; cursor: pointer; font-size: 14px; white-space: nowrap; }
+
+        /* ── AVATAR ── */
+        .avatar-wrap { position: relative; width: 80px; height: 80px; margin: 0 auto 15px; cursor: pointer; }
+        .avatar-circle { width: 80px; height: 80px; border-radius: 50%; border: 3px solid var(--neon-violet); display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 900; color: white; background: var(--neon-violet); overflow: hidden; }
+        .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
+        .avatar-edit-badge { position: absolute; bottom: 2px; right: 2px; background: var(--star); color: #1e293b; border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 12px; border: 2px solid white; font-weight: 800; pointer-events: none; }
+        .header-avatar { width: 35px; height: 35px; border-radius: 50%; object-fit: cover; border: 2px solid var(--neon-violet); cursor: pointer; }
+
+        /* ── SPIN THE WHEEL ── */
+        #spin-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15,23,42,0.96); z-index: 5500; display: none; align-items: center; justify-content: center; }
+        #spin-modal.open { display: flex; }
+        .spin-box { background: white; border-radius: 24px; padding: 30px 25px; text-align: center; max-width: 360px; width: 92%; border: 3px solid var(--neon-violet); position: relative; }
+        .spin-box h2 { margin: 0 0 4px; color: var(--neon-violet); }
+        .spin-box p { color: #64748b; margin: 0 0 15px; font-size: 13px; }
+        .wheel-wrap { position: relative; width: 260px; height: 260px; margin: 0 auto 10px; }
+        #wheelCanvas { border-radius: 50%; display: block; }
+        .wheel-ptr { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 30px; line-height: 1; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.4)); }
+        .spin-btn { background: var(--neon-violet); color: white; border: none; padding: 13px 38px; border-radius: 50px; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 12px; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 4px 15px var(--neon-glow); transition: 0.2s; }
+        .spin-btn:disabled { background: #94a3b8; cursor: not-allowed; box-shadow: none; }
+        .spin-close { position: absolute; top: 14px; right: 16px; background: none; border: none; font-size: 22px; cursor: pointer; color: #94a3b8; line-height: 1; }
+        .spin-result { margin-top: 14px; padding: 14px; background: #ede9fe; border-radius: 12px; border: 2px solid var(--neon-violet); display: none; }
+        .spin-result b { font-size: 18px; color: var(--neon-violet); }
+        .spin-locked { padding: 20px; background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 14px; color: #64748b; }
+
+        /* ── TRUST BAR ── */
+        .trust-bar-strip { background: white; padding: 16px 5%; display: flex; justify-content: space-around; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; gap: 15px; }
+        .trust-item { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #475569; }
+        .trust-icon { font-size: 18px; }
+
+        /* ── VISUAL CATEGORY SECTION ── */
+        .cat-section { padding: 30px 5% 10px; }
+        .cat-section h2 { font-size: 20px; font-weight: 800; margin: 0 0 18px; color: var(--midnight); }
+        .cat-section h2 span { color: var(--neon-violet); }
+        .cat-grid { display: flex; gap: 12px; flex-wrap: wrap; }
+        .cat-chip {
+            display: flex; align-items: center; gap: 8px;
+            padding: 10px 18px; border-radius: 50px;
+            border: 2px solid #e2e8f0; background: white;
+            cursor: pointer; font-size: 13px; font-weight: 700;
+            color: #475569; transition: 0.2s; white-space: nowrap;
+        }
+        .cat-chip:hover { border-color: var(--neon-violet); color: var(--neon-violet); background: #f5f3ff; }
+        .cat-chip.active { background: var(--neon-violet); color: white; border-color: var(--neon-violet); box-shadow: 0 4px 12px var(--neon-glow); }
+        .cat-chip .cat-emoji { font-size: 16px; }
+        .cat-chip .cat-count { background: rgba(0,0,0,0.1); border-radius: 20px; padding: 1px 7px; font-size: 11px; margin-left: 2px; }
+        .cat-chip.active .cat-count { background: rgba(255,255,255,0.25); }
+
+        /* ── YOU MIGHT ALSO LIKE ── */
+        .related-section { margin-top: 40px; border-top: 2px solid #e2e8f0; padding-top: 25px; }
+        .related-scroll { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 12px; scroll-snap-type: x mandatory; }
+        .related-scroll::-webkit-scrollbar { height: 4px; } .related-scroll::-webkit-scrollbar-thumb { background: var(--neon-violet); border-radius: 4px; }
+        .related-card { min-width: 155px; background: white; border: 2px solid #e2e8f0; border-radius: 12px; padding: 12px; cursor: pointer; transition: 0.2s; flex-shrink: 0; scroll-snap-align: start; }
+        .related-card:hover { border-color: var(--neon-violet); transform: translateY(-3px); box-shadow: 0 6px 16px rgba(139,92,246,0.15); }
+        .related-card img { width: 100%; height: 90px; object-fit: contain; }
+        .related-card .rc-name { font-size: 12px; font-weight: 700; margin-top: 6px; }
+        .related-card .rc-price { font-size: 13px; font-weight: 900; color: var(--neon-violet); margin-top: 2px; }
+
+        /* ── FLASH SALE BANNER (NEW) ── */
+        #flash-banner {
+            background: linear-gradient(90deg, #7c3aed, #db2777, #7c3aed);
+            background-size: 200% 100%;
+            animation: bannerSlide 4s linear infinite;
+            color: white; text-align: center; padding: 10px 20px;
+            font-size: 14px; font-weight: 700; letter-spacing: 0.5px;
+            display: flex; align-items: center; justify-content: center; gap: 14px;
+            position: sticky; top: 0; z-index: 1100;
+        }
+        @keyframes bannerSlide { 0%{background-position:0%} 100%{background-position:200%} }
+        #flash-banner .flash-label { background: var(--star); color: #1e293b; padding: 2px 10px; border-radius: 20px; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+        #flash-countdown { font-family: monospace; font-size: 16px; background: rgba(0,0,0,0.25); padding: 3px 12px; border-radius: 6px; letter-spacing: 2px; }
+        #flash-close { cursor: pointer; opacity: 0.7; font-size: 18px; padding: 0 6px; }
+
+        /* ── WISHLIST BUTTON (NEW) ── */
+        .wishlist-btn {
+            position: absolute; top: 12px; right: 12px;
+            background: white; border: 1.5px solid #e2e8f0;
+            width: 32px; height: 32px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; font-size: 16px; transition: 0.2s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+        .wishlist-btn:hover { border-color: #ef4444; transform: scale(1.1); }
+        .wishlist-btn.wishlisted { background: #fff0f0; border-color: #ef4444; }
+
+        /* WISHLIST VIEW (NEW) */
+        #wishlist-view .grid { margin-top: 10px; }
+        .wishlist-empty { text-align: center; padding: 60px 20px; color: #94a3b8; }
+        .wishlist-empty div { font-size: 50px; margin-bottom: 15px; }
+
+        /* ── TOAST NOTIFICATION (NEW) ── */
+        #toast-container { position: fixed; bottom: 30px; right: 30px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+        .toast {
+            background: var(--midnight); color: white; padding: 14px 20px;
+            border-radius: 12px; font-size: 14px; font-weight: 600;
+            border-left: 4px solid var(--neon-violet);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            animation: toastIn 0.3s ease, toastOut 0.4s ease 2.5s forwards;
+            max-width: 300px;
+        }
+        .toast.success { border-color: var(--success); }
+        .toast.danger { border-color: var(--danger); }
+        @keyframes toastIn { from { opacity:0; transform: translateX(60px); } to { opacity:1; transform: translateX(0); } }
+        @keyframes toastOut { from { opacity:1; } to { opacity:0; transform: translateX(60px); } }
+
+        /* ── REVIEWS SECTION (NEW) ── */
+        .reviews-section { margin-top: 40px; border-top: 2px solid #e2e8f0; padding-top: 30px; }
+        .review-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; margin-bottom: 15px; }
+        .review-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .review-author { font-weight: 700; font-size: 14px; }
+        .review-date { font-size: 11px; color: #94a3b8; }
+        .review-text { font-size: 14px; color: #475569; line-height: 1.6; }
+        .review-form { background: white; border: 2px solid var(--neon-violet); border-radius: 16px; padding: 25px; margin-top: 20px; }
+        .review-form h4 { margin: 0 0 15px; color: var(--neon-violet); }
+        .star-picker { display: flex; gap: 6px; margin: 10px 0 15px; }
+        .star-pick { font-size: 28px; cursor: pointer; color: #cbd5e1; transition: 0.15s; }
+        .star-pick.active { color: var(--star); }
+        .review-textarea { width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 10px; resize: vertical; min-height: 80px; box-sizing: border-box; font-family: inherit; font-size: 14px; outline: none; }
+        .review-submit { background: var(--neon-violet); color: white; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-weight: 700; margin-top: 10px; }
+        .avg-rating-box { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; background: white; border: 1.5px solid #e2e8f0; padding: 15px 20px; border-radius: 12px; }
+        .avg-big { font-size: 44px; font-weight: 900; color: var(--neon-violet); line-height: 1; }
+        .avg-stars { color: var(--star); font-size: 20px; }
+    </style>
+</head>
+<body>
+
+    <audio id="successSound" src="https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3" preload="auto"></audio>
+
+    <!-- ── FLASH SALE BANNER (NEW) ── -->
+    <div id="flash-banner">
+        <span class="flash-label">⚡ Flash Sale</span>
+        <span>Up to <strong>40% OFF</strong> on Neon Gadgets — Ends in</span>
+        <span id="flash-countdown">00:00:00</span>
+        <span id="flash-close" onclick="document.getElementById('flash-banner').style.display='none'">✕</span>
+    </div>
+
+    <!-- ── TOAST CONTAINER (NEW) ── -->
+    <div id="toast-container"></div>
+
+    <!-- ── STICKY ADD TO BAG BAR ── -->
+    <div id="sticky-bar">
+        <span class="sb-name" id="sb-product-name">Product</span>
+        <span class="sb-price" id="sb-product-price">₹0</span>
+        <button class="sb-btn" id="sb-add-btn">Add to Bag 🛒</button>
+    </div>
+
+    <!-- ── SPIN THE WHEEL MODAL ── -->
+    <div id="spin-modal">
+        <div class="spin-box">
+            <button class="spin-close" onclick="document.getElementById('spin-modal').classList.remove('open')">✕</button>
+            <h2>🎡 Spin the Wheel</h2>
+            <p>Gold+ members get a lucky spin every day!</p>
+            <div id="spin-content">
+                <div class="wheel-wrap">
+                    <div class="wheel-ptr">▼</div>
+                    <canvas id="wheelCanvas" width="260" height="260"></canvas>
+                </div>
+                <button class="spin-btn" id="spinBtn" onclick="spinWheel()">SPIN!</button>
+                <div class="spin-result" id="spinResult">
+                    <div style="font-size:32px;" id="spinEmoji">🎉</div>
+                    <b id="spinPrizeName"></b>
+                    <p id="spinPrizeDesc" style="font-size:13px; color:#64748b; margin:5px 0 10px;"></p>
+                    <button class="coupon-apply-btn" id="spinApplyBtn" style="display:none;" onclick="applySpinPrize()">⚡ Apply to Bag</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="login-screen">
+        <div class="login-card">
+            <h2 style="text-align:center;">QUICK<span>SHOP</span> INDIA</h2>
+            <input type="text" id="login-name" class="login-input" placeholder="Your Full Name">
+            <input type="email" id="login-email" class="login-input" placeholder="Your Email">
+            <input type="text" id="login-phone" class="login-input" placeholder="Your Mobile Number">
+            <button class="btn-violet" onclick="handleLogin()">Start Shopping</button>
+        </div>
+    </div>
+
+    <header id="main-header" style="display:none;">
+        <div class="logo" onclick="showView('shop-view')">QUICK<span>SHOP</span></div>
+        <div style="flex:1; max-width: 600px;"><input type="text" id="searchInput" class="search-input" placeholder="Search products..." oninput="renderGrid()"></div>
+        <div class="header-actions">
+            <div onclick="showView('bag-view')" style="cursor:pointer; font-weight:bold;">🛒 (<span id="bagCount">0</span>)</div>
+            <!-- WISHLIST ICON (NEW) -->
+            <div onclick="showView('wishlist-view')" style="cursor:pointer; font-weight:bold;" title="Wishlist">❤️ (<span id="wishCount">0</span>)</div>
+            <div class="profile-container" onclick="toggleProfileMenu(event)">
+                <div class="profile-icon" id="user-initials">??</div>
+                <div id="profileDropdown" class="profile-dropdown">
+                    <div class="profile-item" onclick="showView('profile-view')">My Profile</div>
+                    <div class="profile-item" onclick="showView('orders-view')">My Orders</div>
+                    <div class="profile-item" onclick="showView('wishlist-view')">My Wishlist ❤️</div>
+                    <div class="profile-item" style="color:var(--danger)" onclick="logout()">Logout</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <nav id="top-nav" class="category-nav" style="display:none;"></nav>
+
+    <div id="shop-view" class="view">
+        <section class="hero-banner">
+            <div class="hero-content">
+                <h1>The <span>Cyber</span> Season is Here</h1>
+                <p>Exclusive 40% OFF on Neon Gadgets. Trusted by 1M+ Indians.</p>
+                <button class="hero-btn" onclick="document.getElementById('productGrid').scrollIntoView({behavior:'smooth'})">Shop Collection</button>
+            </div>
+        </section>
+
+        <!-- TRUST BAR -->
+        <div class="trust-bar-strip">
+            <div class="trust-item"><span class="trust-icon">🚚</span> Free Delivery above ₹499</div>
+            <div class="trust-item"><span class="trust-icon">🔄</span> 7-Day Easy Returns</div>
+            <div class="trust-item"><span class="trust-icon">🔒</span> 100% Secure Payments</div>
+            <div class="trust-item"><span class="trust-icon">⭐</span> 1M+ Happy Customers</div>
+            <div class="trust-item"><span class="trust-icon">🇮🇳</span> Made for India</div>
+        </div>
+
+        <!-- VISUAL CATEGORY SECTION -->
+        <div class="cat-section">
+            <h2>Shop by <span>Category</span></h2>
+            <div class="cat-grid" id="catChips"></div>
+        </div>
+
+        <div id="productGrid" class="grid" style="padding: 0 5% 30px;"></div>
+    </div>
+
+    <div id="detail-view" class="view">
+        <button onclick="showView('shop-view')" style="border:none; background:none; color:var(--neon-violet); font-weight:bold; cursor:pointer;">← BACK</button>
+        <div id="productDetailContent"></div>
+    </div>
+
+    <div id="bag-view" class="view">
+        <div style="background:white; max-width:500px; margin:0 auto; padding:35px; border-radius:20px; border:3px solid var(--neon-violet);">
+            <h2>Shopping Bag</h2>
+            <div id="bagItemsList"></div>
+            <div style="margin-top:20px; border-top:1px dashed #ccc; padding-top:20px;">
+                <div style="display:flex; gap:5px; margin-bottom:15px;">
+                    <input type="text" id="couponInput" style="flex:1; padding:12px; border:2px solid var(--neon-violet); border-radius:8px;" placeholder="Coupon Code">
+                    <button onclick="applyCoupon()" style="padding:10px 20px; background:var(--neon-violet); color:white; border:none; border-radius:8px; cursor:pointer;">Apply</button>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:14px; color:#64748b;"><span>Subtotal</span><span id="sub-val">₹0.00</span></div>
+                <div id="discountRow" style="display:none; justify-content:space-between; color:var(--success); font-weight:bold;"><span>VIP Discount</span><span id="disc-val"></span></div>
+                <div style="display:flex; justify-content:space-between; font-size:24px; font-weight:900; margin-top:10px;"><span>Total</span><span id="total-val" style="color:var(--neon-violet)">₹0.00</span></div>
+                <button class="btn-violet" style="margin-top:20px;" onclick="openPayment()">Choose Payment Method</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="profile-view" class="view">
+        <div class="profile-grid">
+            <div class="profile-stat-card">
+                <h3>Account Details</h3>
+                <!-- AVATAR UPLOADER -->
+                <div class="avatar-wrap" onclick="document.getElementById('avatarInput').click()" title="Change Photo">
+                    <div class="avatar-circle" id="prof-avatar-circle">
+                        <span id="prof-avatar-initials">??</span>
+                    </div>
+                    <div class="avatar-edit-badge">✏️</div>
+                </div>
+                <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="handleAvatarUpload(event)">
+                <div class="info-row"><span>Name</span><span id="prof-name" style="font-weight:bold"></span></div>
+                <div class="info-row"><span>Email</span><span id="prof-email" style="font-weight:bold"></span></div>
+                <div class="info-row"><span>Phone</span><span id="prof-phone" style="font-weight:bold"></span></div>
+                <div style="margin-top:25px; text-align:center;">
+                    <div style="font-size:12px; color:#64748b;">WALLET BALANCE</div>
+                    <div id="wallet-txt" style="font-size:36px; font-weight:900; color:var(--success)">₹0.00</div>
+                </div>
+            </div>
+            <div class="profile-stat-card vip-card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <h3 style="color:var(--neon-violet); margin:0;">VIP Rewards</h3>
+                    <small id="xp-counter" style="font-weight:bold;"></small>
+                </div>
+                <div class="xp-progress-bg"><div id="xp-bar" class="xp-progress-fill"></div></div>
+                <small id="xp-needed" style="display:block; margin-bottom:10px; font-style:italic; color:#64748b;"></small>
+                <button onclick="openSpinWheel()" style="width:100%; padding:11px; background:linear-gradient(135deg,#7c3aed,#db2777); color:white; border:none; border-radius:10px; font-weight:800; cursor:pointer; font-size:14px; letter-spacing:0.5px; margin-bottom:10px;">🎡 Spin the Lucky Wheel</button>
+                <div class="timeline">
+                    <div class="timeline-item reached" id="t-bronze"><div class="timeline-dot"></div><div><b>🥉 Bronze</b> — Starting Level<br><small style="color:#64748b;">Active from day one</small></div></div>
+
+                    <div class="timeline-item" id="t-silver">
+                        <div class="timeline-dot"></div>
+                        <div>
+                            <b>🥈 Silver</b> — Spend ₹1,500 <span id="s-tag" style="font-size:11px;background:#e2e8f0;padding:2px 8px;border-radius:20px;color:#64748b;">LOCKED</span>
+                            <div class="coupon-card" id="s-coupon">
+                                <div class="coupon-badge">🎉 Silver Reward — 30% Off</div>
+                                <div class="coupon-code-row"><span class="coupon-code-text">NEON30</span><button class="coupon-copy-btn" onclick="copyCoupon('NEON30')">Copy</button></div>
+                                <div class="coupon-desc">30% off on your next order</div>
+                                <span id="s-timer" class="expiry-timer"></span>
+                                <button class="coupon-apply-btn" onclick="quickApplyCoupon('NEON30')">⚡ Apply to Bag</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item" id="t-gold">
+                        <div class="timeline-dot"></div>
+                        <div>
+                            <b>🥇 Gold</b> — Spend ₹3,000 <span id="g-tag" style="font-size:11px;background:#e2e8f0;padding:2px 8px;border-radius:20px;color:#64748b;">LOCKED</span>
+                            <div class="coupon-card" id="g-coupon">
+                                <div class="coupon-badge">👑 Gold Reward — 40% Off</div>
+                                <div class="coupon-code-row"><span class="coupon-code-text">GOLDEN40</span><button class="coupon-copy-btn" onclick="copyCoupon('GOLDEN40')">Copy</button></div>
+                                <div class="coupon-desc">40% off on your next order</div>
+                                <span id="g-timer" class="expiry-timer"></span>
+                                <button class="coupon-apply-btn" onclick="quickApplyCoupon('GOLDEN40')">⚡ Apply to Bag</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item" id="t-platinum">
+                        <div class="timeline-dot"></div>
+                        <div>
+                            <b>💎 Platinum</b> — Spend ₹6,000 <span id="p-tag" style="font-size:11px;background:#e2e8f0;padding:2px 8px;border-radius:20px;color:#64748b;">LOCKED</span>
+                            <div class="coupon-card" id="p-coupon">
+                                <div class="coupon-badge">💎 Platinum Reward — 50% Off</div>
+                                <div class="coupon-code-row"><span class="coupon-code-text">PLAT50</span><button class="coupon-copy-btn" onclick="copyCoupon('PLAT50')">Copy</button></div>
+                                <div class="coupon-desc">50% off on your next order</div>
+                                <span id="p-timer" class="expiry-timer"></span>
+                                <button class="coupon-apply-btn" onclick="quickApplyCoupon('PLAT50')">⚡ Apply to Bag</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item" id="t-diamond">
+                        <div class="timeline-dot"></div>
+                        <div>
+                            <b>💠 Diamond</b> — Spend ₹10,000 <span id="d-tag" style="font-size:11px;background:#e2e8f0;padding:2px 8px;border-radius:20px;color:#64748b;">LOCKED</span>
+                            <div class="coupon-card" id="d-coupon">
+                                <div class="coupon-badge">💠 Diamond Reward — 60% Off</div>
+                                <div class="coupon-code-row"><span class="coupon-code-text">DIAMOND60</span><button class="coupon-copy-btn" onclick="copyCoupon('DIAMOND60')">Copy</button></div>
+                                <div class="coupon-desc">60% off — our best deal, just for you!</div>
+                                <span id="d-timer" class="expiry-timer"></span>
+                                <button class="coupon-apply-btn" onclick="quickApplyCoupon('DIAMOND60')">⚡ Apply to Bag</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="orders-view" class="view">
+        <div style="background:white; padding:30px; border-radius:20px; border:2px solid var(--neon-violet);">
+            <h3>Order History</h3>
+            <div id="ordersContainer"></div>
+        </div>
+    </div>
+
+    <!-- ── WISHLIST VIEW (NEW) ── -->
+    <div id="wishlist-view" class="view">
+        <h2 style="margin-bottom:5px;">My Wishlist ❤️</h2>
+        <p style="color:#64748b; margin-top:0;">Items you saved for later</p>
+        <div id="wishlistGrid" class="grid"></div>
+        <div id="wishlistEmpty" class="wishlist-empty" style="display:none;">
+            <div>💔</div>
+            <p>Your wishlist is empty.<br>Tap the heart on any product to save it here.</p>
+        </div>
+    </div>
+
+    <div id="payment-modal" class="modal-overlay">
+        <div style="background:white; padding:40px; border-radius:20px; width:350px; border:3px solid var(--neon-violet);">
+            <h3 style="text-align:center; margin-top:0;">Payment Method</h3>
+            <div class="pay-option" onclick="selectAndPay('WALLET')"><span>💳 Wallet</span><small id="wallet-check"></small></div>
+            <div class="pay-option" onclick="selectAndPay('UPI')"><span>⚡ UPI</span><small>PhonePe / GPay</small></div>
+            <div class="pay-option" onclick="selectAndPay('COD')"><span>📦 COD</span><small>Cash on Delivery</small></div>
+            <button class="btn-violet" style="background:#64748b; margin-top:10px;" onclick="document.getElementById('payment-modal').style.display='none'">Cancel</button>
+        </div>
+    </div>
+
+    <div id="success-overlay">
+        <div style="font-size: 80px;">✅</div>
+        <h1>ORDER PLACED!</h1>
+        <div style="margin-top:20px; display:flex; gap:10px;">
+            <button class="btn-violet" style="width: auto; padding: 12px 25px;" onclick="printReceipt()">Print Receipt</button>
+            <button class="btn-violet" style="width: auto; padding: 12px 25px; background:#64748b;" onclick="closeSuccess()">Back to Shop</button>
+        </div>
+    </div>
+
+    <div id="receipt-print" style="display:none; padding:40px; font-family: monospace; color: black;">
+        <h2 style="text-align:center;">QUICKSHOP INDIA - INVOICE</h2>
+        <hr>
+        <p id="r-order-id"></p><p id="r-date"></p><p id="r-name"></p>
+        <hr>
+        <div id="r-items"></div>
+        <hr>
+        <h3 id="r-total" style="text-align:right;"></h3>
+        <p style="text-align:center; margin-top:50px;">Jai Hind! Thank you for shopping.</p>
+    </div>
+
+    <script>
+        /* ════════════════════════════════════════
+           ORIGINAL STATE VARIABLES — UNCHANGED
+        ════════════════════════════════════════ */
+        let inventory = [], cart = [], orderHistory = [], totalXP = 0, walletBalance = 50000.00, activeDiscount = 0, lastOrder = null;
+        let couponExpiries = { silver: null, gold: null, platinum: null, diamond: null };
+
+        /* ── NEW STATE (NEW) ── */
+        let wishlist = [];
+        let productReviews = {};
+        let flashEndTime = null;
+        let selectedReviewRating = 0;
+        let selectedSize = null;
+        let selectedColor = null;
+        let currentDetailId = null;
+        let spinPrize = null;
+        let spinUsedToday = false;
+        let activeCategory = 'All';
+
+        /* ════════════════════════════════════════
+           ORIGINAL FUNCTIONS — UNCHANGED
+        ════════════════════════════════════════ */
+        async function init() {
+            const saved = localStorage.getItem('qs_user');
+            if (saved) { loadShop(JSON.parse(saved)); }
+
+            inventory = [
+                { id:1,  name:"iPhone 15 Pro",         price:129999, category:"Gadgets", stock:8,  image_url:"https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=300&h=300&fit=crop&auto=format" },
+                { id:2,  name:"MacBook Air M2",        price:114900, category:"Gadgets", stock:5,  image_url:"https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=300&h=300&fit=crop&auto=format" },
+                { id:3,  name:"Sony WH-1000XM5",       price:29990,  category:"Gadgets", stock:12, image_url:"https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=300&h=300&fit=crop&auto=format" },
+                { id:4,  name:"Apple Watch Series 9",  price:41900,  category:"Gadgets", stock:7,  image_url:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=300&h=300&fit=crop&auto=format" },
+                { id:5,  name:"JBL Bluetooth Speaker", price:8999,   category:"Gadgets", stock:15, image_url:"https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=300&h=300&fit=crop&auto=format" },
+                { id:6,  name:"Nordic Table Lamp",     price:2499,   category:"Home",    stock:20, image_url:"https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=300&h=300&fit=crop&auto=format" },
+                { id:7,  name:"Luxury Throw Pillows",  price:1299,   category:"Home",    stock:30, image_url:"https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=300&h=300&fit=crop&auto=format" },
+                { id:8,  name:"Minimalist Wall Clock", price:1899,   category:"Home",    stock:18, image_url:"https://images.unsplash.com/photo-1563861826100-9cb868fdbe1c?w=300&h=300&fit=crop&auto=format" },
+                { id:9,  name:"Indoor Plant Pot Set",  price:999,    category:"Home",    stock:25, image_url:"https://images.unsplash.com/photo-1485955900006-10f4d324d411?w=300&h=300&fit=crop&auto=format" },
+                { id:10, name:"Aroma Candle Set",      price:799,    category:"Home",    stock:40, image_url:"https://images.unsplash.com/photo-1602028915047-37269d1a73f7?w=300&h=300&fit=crop&auto=format" },
+                { id:11, name:"Floral Summer Dress",   price:1799,   category:"Fashion", stock:14, image_url:"https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=300&h=300&fit=crop&auto=format" },
+                { id:12, name:"Classic White Tee",     price:599,    category:"Fashion", stock:50, image_url:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=300&h=300&fit=crop&auto=format" },
+                { id:13, name:"Denim Jacket",          price:2499,   category:"Fashion", stock:10, image_url:"https://images.unsplash.com/photo-1551537482-f2075a1d41f2?w=300&h=300&fit=crop&auto=format" },
+                { id:14, name:"Ethnic Cotton Kurti",   price:1199,   category:"Fashion", stock:22, image_url:"https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=300&h=300&fit=crop&auto=format" },
+                { id:15, name:"Slim Fit Formal Shirt", price:1599,   category:"Fashion", stock:16, image_url:"https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=300&h=300&fit=crop&auto=format" },
+                { id:16, name:"Nike Air Running Shoes",price:7999,   category:"Sports",  stock:9,  image_url:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=300&h=300&fit=crop&auto=format" },
+                { id:17, name:"Premium Yoga Mat",      price:1499,   category:"Sports",  stock:20, image_url:"https://images.unsplash.com/photo-1601925260368-ae2f83cf8b7f?w=300&h=300&fit=crop&auto=format" },
+                { id:18, name:"Stainless Steel Bottle",price:699,    category:"Sports",  stock:35, image_url:"https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=300&h=300&fit=crop&auto=format" },
+                { id:19, name:"Pro Gym Duffel Bag",    price:2199,   category:"Sports",  stock:12, image_url:"https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=300&h=300&fit=crop&auto=format" },
+                { id:20, name:"Speed Jump Rope",       price:449,    category:"Sports",  stock:40, image_url:"https://images.unsplash.com/photo-1518611012118-696072aa579a?w=300&h=300&fit=crop&auto=format" },
+                { id:21, name:"Vitamin C Face Serum",  price:999,    category:"Beauty",  stock:30, image_url:"https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=300&h=300&fit=crop&auto=format" },
+                { id:22, name:"Matte Lipstick Set",    price:799,    category:"Beauty",  stock:25, image_url:"https://images.unsplash.com/photo-1586495777744-4e6232bf4edd?w=300&h=300&fit=crop&auto=format" },
+                { id:23, name:"SPF 50 Sunscreen",      price:549,    category:"Beauty",  stock:45, image_url:"https://images.unsplash.com/photo-1556228578-8c89e6adf883?w=300&h=300&fit=crop&auto=format" },
+                { id:24, name:"Daily Moisturizer",     price:699,    category:"Beauty",  stock:28, image_url:"https://images.unsplash.com/photo-1571781565036-d3f759be73e4?w=300&h=300&fit=crop&auto=format" },
+                { id:25, name:"Keratin Hair Serum",    price:899,    category:"Beauty",  stock:18, image_url:"https://images.unsplash.com/photo-1585751119414-ef2636f8aede?w=300&h=300&fit=crop&auto=format" },
+                { id:26, name:"Non-Stick Cookware Set",price:3499,   category:"Kitchen", stock:10, image_url:"https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=300&h=300&fit=crop&auto=format" },
+                { id:27, name:"Electric Kettle 1.5L",  price:1299,   category:"Kitchen", stock:15, image_url:"https://images.unsplash.com/photo-1575377427642-087cf684e4ba?w=300&h=300&fit=crop&auto=format" },
+                { id:28, name:"Wooden Cutting Board",  price:599,    category:"Kitchen", stock:30, image_url:"https://images.unsplash.com/photo-1590794056226-79ef3a8147e1?w=300&h=300&fit=crop&auto=format" },
+                { id:29, name:"Glass Storage Jars Set",price:899,    category:"Kitchen", stock:22, image_url:"https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=300&h=300&fit=crop&auto=format" },
+                { id:30, name:"Stainless Dinner Set",  price:2199,   category:"Kitchen", stock:8,  image_url:"https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?w=300&h=300&fit=crop&auto=format" }
+            ];
+
+            buildCats();
+            renderGrid();
+            setInterval(updateTimers, 1000);
+            initFlashSale();
+            setInterval(tickFlashCountdown, 1000);
+        }
+
+        function handleLogin() {
+            const user = { name: document.getElementById('login-name').value, email: document.getElementById('login-email').value, phone: document.getElementById('login-phone').value };
+            if(!user.name || !user.email) return alert("Fill details!");
+            localStorage.setItem('qs_user', JSON.stringify(user));
+            loadShop(user);
+        }
+
+        function loadShop(user) {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('main-header').style.display = 'flex';
+            document.getElementById('top-nav').style.display = 'flex';
+            document.getElementById('prof-name').innerText = user.name;
+            document.getElementById('prof-email').innerText = user.email;
+            document.getElementById('prof-phone').innerText = user.phone;
+            const initials = user.name.substring(0,2).toUpperCase();
+            document.getElementById('user-initials').innerText = initials;
+            document.getElementById('prof-avatar-initials').innerText = initials;
+            // Load saved avatar
+            const savedAvatar = localStorage.getItem('qs_avatar');
+            if (savedAvatar) applyAvatar(savedAvatar);
+            showView('shop-view');
+            updateProfileUI();
+        }
+
+        function updateProfileUI() {
+            const MAX_XP = 10000;
+            let progress = (totalXP / MAX_XP) * 100;
+            document.getElementById('xp-bar').style.width = Math.min(progress, 100) + "%";
+            document.getElementById('xp-counter').innerText = `₹${totalXP.toFixed(0)}`;
+
+            const levels = [
+                { xp: 1500,  label: 'Silver'   },
+                { xp: 3000,  label: 'Gold'      },
+                { xp: 6000,  label: 'Platinum'  },
+                { xp: 10000, label: 'Diamond'   }
+            ];
+            const next = levels.find(l => totalXP < l.xp);
+            document.getElementById('xp-needed').innerText = next
+                ? `Spend ₹${(next.xp - totalXP).toFixed(0)} more to reach ${next.label}`
+                : "💠 Diamond — Max Level Reached!";
+
+            function setTier(tid, tagId, couponId, timerId, threshold, bgColor, textColor, expKey) {
+                if (totalXP >= threshold) {
+                    document.getElementById(tid).classList.add('reached');
+                    document.getElementById(tagId).innerText = "UNLOCKED";
+                    document.getElementById(tagId).style.background = bgColor;
+                    document.getElementById(tagId).style.color = textColor;
+                    document.getElementById(couponId).style.display = "block";
+                    if (!couponExpiries[expKey]) couponExpiries[expKey] = new Date(Date.now() + 3*24*60*60*1000);
+                } else {
+                    document.getElementById(tid).classList.remove('reached');
+                    document.getElementById(tagId).innerText = "LOCKED";
+                    document.getElementById(tagId).style.background = '#e2e8f0';
+                    document.getElementById(tagId).style.color = '#64748b';
+                    document.getElementById(couponId).style.display = "none";
+                }
+            }
+
+            setTier('t-silver',   's-tag', 's-coupon', 's-timer',  1500,  '#dcfce7', '#16a34a', 'silver');
+            setTier('t-gold',     'g-tag', 'g-coupon', 'g-timer',  3000,  '#fef9c3', '#b45309', 'gold');
+            setTier('t-platinum', 'p-tag', 'p-coupon', 'p-timer',  6000,  '#e0f2fe', '#0369a1', 'platinum');
+            setTier('t-diamond',  'd-tag', 'd-coupon', 'd-timer',  10000, '#ede9fe', '#7c3aed', 'diamond');
+
+            document.getElementById('wallet-txt').innerText = `₹${walletBalance.toFixed(2)}`;
+            document.getElementById('wallet-check').innerText = `Bal: ₹${walletBalance.toFixed(2)}`;
+        }
+
+        function renderGrid() {
+            const q = document.getElementById('searchInput') ? document.getElementById('searchInput').value.toLowerCase() : '';
+            const filtered = inventory.filter(p =>
+                p.name.toLowerCase().includes(q) &&
+                (activeCategory === 'All' || p.category === activeCategory)
+            );
+            document.getElementById('productGrid').innerHTML = filtered.map(p => {
+                const inBag = cart.find(x => x.id === p.id);
+                const currentQty = inBag ? inBag.qty : 0;
+                const isWished = wishlist.some(w => w.id === p.id);
+                const discountPct = [10, 15, 20, 25, 30][p.id % 5];
+                const originalPrice = Math.round(p.price / (1 - discountPct / 100));
+                return `
+                <div class="card" onclick="openDetail(${p.id})" style="cursor:pointer;">
+                    <button class="wishlist-btn ${isWished ? 'wishlisted' : ''}" onclick="event.stopPropagation(); toggleWishlist(${p.id})" title="${isWished ? 'Remove from Wishlist' : 'Add to Wishlist'}">
+                        ${isWished ? '❤️' : '🤍'}
+                    </button>
+                    <img src="${p.image_url}">
+                    <div style="font-weight:bold; margin-top:10px; font-size:14px;">${p.name}</div>
+                    <div class="stars" style="margin:4px 0;">${getAvgStars(p.id)}</div>
+                    <div style="display:flex; align-items:center; gap:8px; margin-top:4px; flex-wrap:wrap;">
+                        <span style="color:var(--neon-violet); font-weight:900; font-size:16px;">₹${p.price}</span>
+                        <span style="text-decoration:line-through; color:#94a3b8; font-size:13px;">₹${originalPrice}</span>
+                        <span style="background:#dcfce7; color:#16a34a; font-size:11px; font-weight:700; padding:2px 7px; border-radius:20px;">${discountPct}% OFF</span>
+                    </div>
+                </div>`;
+            }).join('') || `<div style="grid-column:1/-1;text-align:center;padding:60px 0;color:#94a3b8;"><div style="font-size:40px;margin-bottom:10px;">🔍</div><p>No products found in <b>${activeCategory}</b></p></div>`;
+        }
+
+        function gridChangeQty(id, delta) {
+            const p = inventory.find(x => x.id === id);
+            const inBag = cart.find(x => x.id === id);
+
+            if (delta > 0) {
+                if (p.stock <= 0) return showToast("Out of stock!", "danger"); /* use toast (NEW) */
+                if (inBag) inBag.qty++; else cart.push({...p, qty: 1});
+                p.stock--;
+                showToast(`${p.name} added to bag 🛒`, "success"); /* NEW */
+            } else {
+                if (!inBag) return;
+                inBag.qty--;
+                p.stock++;
+                if (inBag.qty <= 0) cart = cart.filter(x => x.id !== id);
+            }
+            updateBag();
+            renderGrid();
+        }
+
+        function restockItem(id) {
+            const p = inventory.find(x => x.id === id);
+            p.stock += 10;
+            renderGrid();
+        }
+
+        function openDetail(id) {
+            const p = inventory.find(x => x.id === id);
+            const reviews = productReviews[id] || [];
+            const avgR = getAvgRating(id);
+            const isWished = wishlist.some(w => w.id === p.id);
+            selectedSize = null; selectedColor = null;
+
+            const COLORS = [
+                [{name:'Midnight Black',hex:'#1e293b'},{name:'Neon Violet',hex:'#8b5cf6'},{name:'Pearl White',hex:'#f1f5f9'}],
+                [{name:'Crimson Red',hex:'#ef4444'},{name:'Ocean Blue',hex:'#3b82f6'},{name:'Forest Green',hex:'#22c55e'}],
+                [{name:'Sunset Orange',hex:'#f97316'},{name:'Deep Purple',hex:'#7c3aed'},{name:'Slate Gray',hex:'#64748b'}],
+                [{name:'Rose Pink',hex:'#f43f5e'},{name:'Sky Blue',hex:'#38bdf8'},{name:'Amber',hex:'#f59e0b'}],
+                [{name:'Emerald',hex:'#10b981'},{name:'Indigo',hex:'#4f46e5'},{name:'Coral',hex:'#fb7185'}]
+            ];
+            const productColors = COLORS[p.id % COLORS.length];
+            const discountPct = [10,15,20,25,30][p.id % 5];
+            const origPrice = Math.round(p.price / (1 - discountPct / 100));
+
+            const related = inventory.filter(x => x.category === p.category && x.id !== p.id).slice(0, 5);
+
+            document.getElementById('productDetailContent').innerHTML = `
+                <div style="display:flex; gap:40px; margin-top:20px; flex-wrap:wrap;">
+                    <div style="position:relative;">
+                        <img src="${p.image_url}" style="width:300px; max-width:100%; border-radius:16px; border:2px solid #e2e8f0;">
+                        <span style="position:absolute;top:10px;left:10px;background:#ef4444;color:white;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:800;">${discountPct}% OFF</span>
+                    </div>
+                    <div style="flex:1; min-width:240px;">
+                        <h1 style="margin:0 0 5px;" id="detail-title">${p.name}</h1>
+                        <div class="stars" style="font-size:18px;">${renderStars(avgR)} <span style="font-size:13px;color:#64748b;">(${reviews.length} review${reviews.length!==1?'s':''})</span></div>
+                        <div style="display:flex;align-items:center;gap:10px;margin:10px 0;">
+                            <span style="color:var(--neon-violet);font-weight:900;font-size:26px;">₹${p.price.toLocaleString()}</span>
+                            <span style="text-decoration:line-through;color:#94a3b8;font-size:16px;">₹${origPrice.toLocaleString()}</span>
+                        </div>
+                        <p style="color:#64748b;font-size:13px;margin:0 0 15px;">Stock: <b>${p.stock}</b> left</p>
+
+                        <label style="font-size:12px;font-weight:700;color:#64748b;letter-spacing:1px;">SELECT SIZE</label>
+                        <div class="size-selector">
+                            ${['S','M','L','XL','XXL'].map(s=>`<button class="size-btn" onclick="selectSize('${s}',this)">${s}</button>`).join('')}
+                        </div>
+
+                        <label style="font-size:12px;font-weight:700;color:#64748b;letter-spacing:1px;">SELECT COLOR</label>
+                        <div class="color-selector">
+                            ${productColors.map(c=>`<div class="color-swatch" style="background:${c.hex}" title="${c.name}" onclick="selectColor('${c.name}',this)"></div>`).join('')}
+                        </div>
+                        <div id="selection-hint" style="font-size:12px;color:#94a3b8;margin-bottom:10px;"></div>
+
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:5px;">
+                            <button class="btn-violet" style="width:auto;padding:13px 28px;" onclick="addToBagFromDetail(${p.id})">Add to Bag 🛒</button>
+                            <button onclick="toggleWishlist(${p.id});openDetail(${p.id})" style="padding:13px 20px;border:2px solid #ef4444;background:${isWished?'#fff0f0':'white'};color:#ef4444;border-radius:10px;cursor:pointer;font-weight:700;">
+                                ${isWished?'❤️ Wishlisted':'🤍 Wishlist'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                ${related.length > 0 ? `
+                <div class="related-section">
+                    <h3 style="margin-bottom:12px;">You Might Also Like</h3>
+                    <div class="related-scroll">
+                        ${related.map(r => {
+                            const rDisc = [10,15,20,25,30][r.id % 5];
+                            const rOrig = Math.round(r.price / (1 - rDisc/100));
+                            return `<div class="related-card" onclick="openDetail(${r.id})">
+                                <img src="${r.image_url}">
+                                <div class="rc-name">${r.name}</div>
+                                <div class="rc-price">₹${r.price.toLocaleString()}</div>
+                                <div style="font-size:11px;text-decoration:line-through;color:#94a3b8;">₹${rOrig.toLocaleString()}</div>
+                                <span style="font-size:10px;background:#dcfce7;color:#16a34a;padding:1px 6px;border-radius:10px;font-weight:700;">${rDisc}% OFF</span>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                </div>` : ''}
+
+                <div class="reviews-section">
+                    <h3 style="margin-bottom:15px;">Ratings & Reviews</h3>
+                    ${reviews.length>0?`
+                    <div class="avg-rating-box">
+                        <div class="avg-big">${avgR.toFixed(1)}</div>
+                        <div><div class="avg-stars">${renderStars(avgR)}</div><div style="font-size:13px;color:#64748b;margin-top:4px;">${reviews.length} verified review${reviews.length!==1?'s':''}</div></div>
+                    </div>`:''}
+                    ${reviews.map(r=>`
+                    <div class="review-card">
+                        <div class="review-header"><span class="review-author">👤 ${r.author}</span><span class="review-date">${r.date}</span></div>
+                        <div style="color:var(--star);margin-bottom:6px;">${renderStars(r.rating)}</div>
+                        <div class="review-text">${r.text}</div>
+                    </div>`).join('')}
+                    ${reviews.length===0?`<p style="color:#94a3b8;text-align:center;padding:20px 0;">No reviews yet. Be the first!</p>`:''}
+                    <div class="review-form">
+                        <h4>Write a Review</h4>
+                        <label style="font-size:13px;color:#64748b;font-weight:600;">Your Rating</label>
+                        <div class="star-picker" id="starPicker">
+                            ${[1,2,3,4,5].map(s=>`<span class="star-pick" onclick="setReviewStar(${s},${id})">★</span>`).join('')}
+                        </div>
+                        <textarea class="review-textarea" id="reviewText" placeholder="Share your experience..."></textarea><br>
+                        <button class="review-submit" onclick="submitReview(${id})">Submit Review</button>
+                    </div>
+                </div>`;
+
+            showView('detail-view');
+
+            // Sticky bar setup
+            const bar = document.getElementById('sticky-bar');
+            document.getElementById('sb-product-name').innerText = p.name;
+            document.getElementById('sb-product-price').innerText = `₹${p.price.toLocaleString()}`;
+            document.getElementById('sb-add-btn').onclick = () => addToBagFromDetail(p.id);
+            currentDetailId = p.id;
+
+            setTimeout(() => {
+                const dv = document.getElementById('detail-view');
+                dv.onscroll = () => { bar.classList.toggle('show', dv.scrollTop > 180); };
+                window.onscroll = () => { bar.classList.toggle('show', window.scrollY > 250); };
+            }, 350);
+        }
+
+        function updateBag() {
+            document.getElementById('bagCount').innerText = cart.reduce((s,i)=>s+i.qty, 0);
+            let sub = cart.reduce((s,i)=>s+(i.price*i.qty), 0);
+            document.getElementById('bagItemsList').innerHTML = cart.map(i => `<div style="display:flex; justify-content:space-between; padding:15px 0; border-bottom:1px solid #eee;"><div><b>${i.name}</b><br>₹${i.price}</div><div style="display:flex; gap:10px; align-items:center;"><button class="qty-btn" onclick="gridChangeQty(${i.id}, -1)">-</button><span>${i.qty}</span><button class="qty-btn" onclick="gridChangeQty(${i.id}, 1)">+</button></div></div>`).join('') || '<p>Empty</p>';
+            document.getElementById('sub-val').innerText = `₹${sub.toFixed(2)}`;
+            if(activeDiscount > 0) {
+                document.getElementById('discountRow').style.display='flex';
+                document.getElementById('disc-val').innerText = `-₹${activeDiscount.toFixed(2)}`;
+            } else { document.getElementById('discountRow').style.display='none'; }
+            document.getElementById('total-val').innerText = `₹${(sub - activeDiscount).toFixed(2)}`;
+        }
+
+        function selectAndPay(method) {
+            const total = parseFloat(document.getElementById('total-val').innerText.replace('₹',''));
+            if(method === 'WALLET' && walletBalance < total) return showToast("Insufficient wallet balance!", "danger");
+            if(method === 'WALLET') walletBalance -= total;
+            totalXP += total;
+            lastOrder = { id: Math.floor(100000 + Math.random() * 900000), total: total, items: [...cart], method: method, date: new Date().toLocaleString(), status: 'Delivered' };
+            orderHistory.unshift(lastOrder); cart = []; activeDiscount = 0;
+            document.getElementById('payment-modal').style.display = 'none';
+            document.getElementById('successSound').play();
+            document.getElementById('success-overlay').style.display = 'flex';
+            updateBag(); updateProfileUI(); renderOrders(); renderGrid();
+        }
+
+        function printReceipt() {
+            const user = JSON.parse(localStorage.getItem('qs_user'));
+            document.getElementById('r-order-id').innerText = `Order ID: #${lastOrder.id}`;
+            document.getElementById('r-date').innerText = `Date: ${lastOrder.date}`;
+            document.getElementById('r-name').innerText = `Customer: ${user.name}`;
+            document.getElementById('r-items').innerHTML = lastOrder.items.map(i => `<p>${i.name} x${i.qty} - ₹${(i.price * i.qty).toFixed(2)}</p>`).join('');
+            document.getElementById('r-total').innerText = `TOTAL: ₹${lastOrder.total.toFixed(2)} (${lastOrder.method})`;
+            window.print();
+        }
+
+        function doReturn(idx) {
+            const o = orderHistory[idx];
+            if(o.method === 'WALLET') walletBalance += o.total;
+            totalXP -= o.total; if(totalXP < 0) totalXP = 0;
+            o.items.forEach(item => {
+                let p = inventory.find(inv => inv.id === item.id);
+                if(p) p.stock += item.qty;
+            });
+            o.status = "Returned";
+            renderOrders(); updateProfileUI(); renderGrid();
+            showToast("Product returned. Wallet & XP updated.", "success"); /* NEW */
+        }
+
+        function updateTimers() {
+            const now = new Date();
+            [['silver','s'],['gold','g'],['platinum','p'],['diamond','d']].forEach(([key, prefix]) => {
+                const exp = couponExpiries[key];
+                const display = document.getElementById(prefix + '-timer');
+                if (exp && display) {
+                    const diff = exp - now;
+                    if (diff <= 0) display.innerText = "EXPIRED";
+                    else {
+                        const h = Math.floor(diff/3600000), m = Math.floor((diff%3600000)/60000), s = Math.floor((diff%60000)/1000);
+                        display.innerText = `Expires in: ${h}h ${m}m ${s}s`;
+                    }
+                }
+            });
+        }
+
+        function renderOrders() {
+            document.getElementById('ordersContainer').innerHTML = orderHistory.map((o, idx) => `
+                <div style="border:1px solid #eee; padding:15px; margin-bottom:10px; display:flex; justify-content:space-between;">
+                    <div><b>Order #${o.id}</b><br>₹${o.total.toFixed(2)}</div>
+                    <div><span style="color:var(--success)">${o.status}</span>
+                    ${o.status === 'Delivered' ? `<br><small style="color:var(--danger); cursor:pointer" onclick="doReturn(${idx})">Return</small>` : ''}
+                    </div>
+                </div>`).join('');
+        }
+
+        function buildCats() {
+            const cats = [...new Set(inventory.map(p => p.category))];
+
+            // Category emoji map
+            const CAT_EMOJI = {
+                'Gadgets': '💻', 'Tech': '📱', 'Electronics': '🔌',
+                'Home': '🏠', 'Kitchen': '🍳', 'Furniture': '🛋️',
+                'Fashion': '👗', 'Clothing': '👕', 'Footwear': '👟',
+                'Sports': '⚽', 'Fitness': '🏋️', 'Outdoor': '🏕️',
+                'Beauty': '💄', 'Skincare': '✨', 'Haircare': '💇',
+                'Books': '📚', 'Toys': '🧸', 'Grocery': '🛒',
+                'Jewellery': '💍', 'Watches': '⌚', 'Bags': '👜',
+                'Tools': '🔧', 'Garden': '🌿', 'Appliances': '🔌'
+            };
+
+            // Build top-nav (original)
+            document.getElementById('top-nav').innerHTML =
+                `<div class="cat-item active" onclick="filterCat('All',this)">All</div>` +
+                cats.map(c => `<div class="cat-item" onclick="filterCat('${c}',this)">${c}</div>`).join('');
+
+            // Build visual chip section
+            const chipsEl = document.getElementById('catChips');
+            if (!chipsEl) return;
+            const allCount = inventory.length;
+            chipsEl.innerHTML =
+                `<div class="cat-chip active" onclick="filterCat('All',this)">
+                    <span class="cat-emoji">🛍️</span> All
+                    <span class="cat-count">${allCount}</span>
+                </div>` +
+                cats.map(c => {
+                    const count = inventory.filter(p => p.category === c).length;
+                    const emoji = CAT_EMOJI[c] || '📦';
+                    return `<div class="cat-chip" onclick="filterCat('${c}',this)">
+                        <span class="cat-emoji">${emoji}</span> ${c}
+                        <span class="cat-count">${count}</span>
+                    </div>`;
+                }).join('');
+        }
+
+        function filterCat(cat, el) {
+            activeCategory = cat;
+            // Update chip active state
+            document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.cat-item').forEach(c => c.classList.remove('active'));
+            if (el) el.classList.add('active');
+            renderGrid();
+            document.getElementById('productGrid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        /* showView — REPLACED for smooth transitions (NEW) */
+        function showView(v) {
+            const current = document.querySelector('.view.active');
+            if (current) {
+                current.classList.remove('visible');
+                setTimeout(() => {
+                    current.classList.remove('active');
+                    activateView(v);
+                }, 200);
+            } else {
+                activateView(v);
+            }
+        }
+        function activateView(v) {
+            const next = document.getElementById(v);
+            next.classList.add('active');
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => { next.classList.add('visible'); });
+            });
+        }
+
+        function toggleProfileMenu(e) { e.stopPropagation(); document.getElementById('profileDropdown').classList.toggle('show'); }
+        function openPayment() { if(cart.length > 0) document.getElementById('payment-modal').style.display='flex'; }
+        function closeSuccess() { document.getElementById('success-overlay').style.display='none'; showView('shop-view'); }
+        function logout() { localStorage.removeItem('qs_user'); location.reload(); }
+        window.onclick = () => document.getElementById('profileDropdown').classList.remove('show');
+        window.onload = init;
+
+        /* ════════════════════════════════════════
+           NEW FEATURE FUNCTIONS BELOW
+        ════════════════════════════════════════ */
+
+        /* ── COUPON LOGIC — FIXED & NEW ── */
+        const COUPONS = {
+            'NEON30':    { discount: 0.30, minXP: 1500,  label: '30% OFF (Silver)'   },
+            'GOLDEN40':  { discount: 0.40, minXP: 3000,  label: '40% OFF (Gold)'     },
+            'PLAT50':    { discount: 0.50, minXP: 6000,  label: '50% OFF (Platinum)' },
+            'DIAMOND60': { discount: 0.60, minXP: 10000, label: '60% OFF (Diamond)'  }
+        };
+
+        function applyCoupon() {
+            const code = document.getElementById('couponInput').value.trim().toUpperCase();
+            const coupon = COUPONS[code];
+            if (!coupon) return showToast("Invalid coupon code!", "danger");
+            if (totalXP < coupon.minXP) return showToast("You haven't reached this VIP level yet!", "danger");
+            const sub = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+            if (sub === 0) return showToast("Your bag is empty!", "danger");
+            activeDiscount = sub * coupon.discount;
+            showToast(`✅ Coupon applied — ${coupon.label}`, "success");
+            updateBag();
+        }
+
+        function copyCoupon(code) {
+            navigator.clipboard.writeText(code).then(() => {
+                showToast(`"${code}" copied to clipboard! 📋`, "success");
+            }).catch(() => {
+                showToast(`Your code: ${code}`, "");
+            });
+        }
+
+        function quickApplyCoupon(code) {
+            document.getElementById('couponInput').value = code;
+            showView('bag-view');
+            applyCoupon();
+        }
+        function showToast(msg, type = '') {
+            const c = document.getElementById('toast-container');
+            const t = document.createElement('div');
+            t.className = `toast ${type}`;
+            t.innerText = msg;
+            c.appendChild(t);
+            setTimeout(() => t.remove(), 3000);
+        }
+
+        /* ── WISHLIST (NEW) ── */
+        function toggleWishlist(id) {
+            const p = inventory.find(x => x.id === id);
+            const idx = wishlist.findIndex(w => w.id === id);
+            if (idx >= 0) {
+                wishlist.splice(idx, 1);
+                showToast(`${p.name} removed from wishlist`, '');
+            } else {
+                wishlist.push(p);
+                showToast(`${p.name} added to wishlist ❤️`, 'success');
+            }
+            document.getElementById('wishCount').innerText = wishlist.length;
+            renderGrid();
+            renderWishlist();
+        }
+
+        function renderWishlist() {
+            const grid = document.getElementById('wishlistGrid');
+            const empty = document.getElementById('wishlistEmpty');
+            if (wishlist.length === 0) { grid.innerHTML = ''; empty.style.display = 'block'; return; }
+            empty.style.display = 'none';
+            grid.innerHTML = wishlist.map(p => `
+                <div class="card">
+                    <button class="wishlist-btn wishlisted" onclick="toggleWishlist(${p.id})">❤️</button>
+                    <img src="${p.image_url}" onclick="openDetail(${p.id})">
+                    <div style="font-weight:bold; margin-top:10px;">${p.name}</div>
+                    <div style="color:var(--neon-violet); font-weight:900;">₹${p.price}</div>
+                    <div class="stars">${getAvgStars(p.id)}</div>
+                    <div class="card-qty-box" style="margin-top:15px;">
+                        <button class="qty-btn" onclick="gridChangeQty(${p.id}, -1)">-</button>
+                        <span style="font-weight:bold">${(cart.find(x=>x.id===p.id)||{qty:0}).qty}</span>
+                        <button class="qty-btn" onclick="gridChangeQty(${p.id}, 1)">+</button>
+                    </div>
+                </div>`).join('');
+        }
+
+        /* ── REVIEWS (NEW) ── */
+        function renderStars(rating) {
+            const full = Math.floor(rating);
+            const half = rating - full >= 0.5;
+            let s = '';
+            for(let i=1;i<=5;i++) {
+                if(i<=full) s += '★';
+                else if(i===full+1 && half) s += '½';
+                else s += '☆';
+            }
+            return s;
+        }
+
+        function getAvgRating(id) {
+            const reviews = productReviews[id] || [];
+            if(!reviews.length) return 0;
+            return reviews.reduce((a,r)=>a+r.rating,0) / reviews.length;
+        }
+
+        function getAvgStars(id) {
+            const avg = getAvgRating(id);
+            const reviews = productReviews[id] || [];
+            if(!reviews.length) return '<span style="color:#cbd5e1">☆☆☆☆☆</span> <span style="font-size:11px;color:#94a3b8">No reviews</span>';
+            return renderStars(avg) + ` <span style="font-size:11px;color:#64748b">(${reviews.length})</span>`;
+        }
+
+        function setReviewStar(val, productId) {
+            selectedReviewRating = val;
+            document.querySelectorAll('#starPicker .star-pick').forEach((el, i) => {
+                el.classList.toggle('active', i < val);
+            });
+        }
+
+        function submitReview(productId) {
+            const text = document.getElementById('reviewText').value.trim();
+            if(!selectedReviewRating) return showToast("Please select a star rating!", "danger");
+            if(!text) return showToast("Please write something in your review!", "danger");
+            const user = JSON.parse(localStorage.getItem('qs_user') || '{}');
+            if(!productReviews[productId]) productReviews[productId] = [];
+            productReviews[productId].push({
+                author: user.name || 'Anonymous',
+                rating: selectedReviewRating,
+                text: text,
+                date: new Date().toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'})
+            });
+            selectedReviewRating = 0;
+            showToast("Review submitted! Thank you ✨", "success");
+            openDetail(productId);
+        }
+
+        /* ── FLASH SALE COUNTDOWN (NEW) ── */
+        function initFlashSale() {
+            flashEndTime = new Date(Date.now() + (5 * 60 * 60 * 1000) + (30 * 60 * 1000));
+        }
+
+        function tickFlashCountdown() {
+            const el = document.getElementById('flash-countdown');
+            if(!el || !flashEndTime) return;
+            const diff = flashEndTime - Date.now();
+            if(diff <= 0) { el.innerText = "ENDED"; return; }
+            const h = Math.floor(diff / 3600000);
+            const m = Math.floor((diff % 3600000) / 60000);
+            const s = Math.floor((diff % 60000) / 1000);
+            el.innerText = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        }
+
+        /* ── SIZE & COLOR SELECTOR ── */
+        function selectSize(size, el) {
+            selectedSize = size;
+            document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected'));
+            el.classList.add('selected');
+            updateSelectionHint();
+        }
+
+        function selectColor(color, el) {
+            selectedColor = color;
+            document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+            el.classList.add('selected');
+            updateSelectionHint();
+        }
+
+        function updateSelectionHint() {
+            const hint = document.getElementById('selection-hint');
+            if (!hint) return;
+            if (selectedSize && selectedColor) hint.innerHTML = `<span style="color:var(--success);font-weight:600;">✓ ${selectedSize} · ${selectedColor}</span>`;
+            else if (selectedSize) hint.innerText = `Size: ${selectedSize} — now pick a color`;
+            else if (selectedColor) hint.innerText = `Color: ${selectedColor} — now pick a size`;
+            else hint.innerText = '';
+        }
+
+        function addToBagFromDetail(id) {
+            if (!selectedSize) return showToast('Please select a size first!', 'danger');
+            if (!selectedColor) return showToast('Please select a color!', 'danger');
+            gridChangeQty(id, 1);
+        }
+
+        /* ── AVATAR UPLOADER ── */
+        function handleAvatarUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const base64 = e.target.result;
+                localStorage.setItem('qs_avatar', base64);
+                applyAvatar(base64);
+                showToast('Profile photo updated! 📸', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function applyAvatar(base64) {
+            // Update header icon
+            const headerIcon = document.getElementById('user-initials');
+            headerIcon.innerHTML = `<img src="${base64}" class="header-avatar" style="width:35px;height:35px;border-radius:50%;object-fit:cover;">`;
+            // Update profile avatar circle
+            const circle = document.getElementById('prof-avatar-circle');
+            if (circle) circle.innerHTML = `<img src="${base64}">`;
+        }
+
+        /* ── SPIN THE WHEEL ── */
+        const WHEEL_PRIZES = [
+            { label: '5% OFF',      emoji: '🎁', code: 'SPIN5',  discount: 0.05, color: '#8b5cf6' },
+            { label: '10% OFF',     emoji: '🔥', code: 'SPIN10', discount: 0.10, color: '#3b82f6' },
+            { label: 'Try Again',   emoji: '😅', code: null,     discount: 0,    color: '#94a3b8' },
+            { label: '15% OFF',     emoji: '⭐', code: 'SPIN15', discount: 0.15, color: '#f59e0b' },
+            { label: 'Bonus ₹200',  emoji: '💰', code: 'BONUS',  discount: 0,    color: '#22c55e' },
+            { label: '20% OFF',     emoji: '🚀', code: 'SPIN20', discount: 0.20, color: '#ef4444' },
+            { label: 'Free Ship',   emoji: '📦', code: 'SHIP',   discount: 0,    color: '#0ea5e9' },
+            { label: 'Try Again',   emoji: '🙈', code: null,     discount: 0,    color: '#94a3b8' },
+        ];
+
+        let wheelAngle = 0;
+        let isSpinning = false;
+
+        function drawWheel(angle) {
+            const canvas = document.getElementById('wheelCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const cx = 130, cy = 130, r = 125;
+            const seg = (2 * Math.PI) / WHEEL_PRIZES.length;
+            ctx.clearRect(0, 0, 260, 260);
+            WHEEL_PRIZES.forEach((p, i) => {
+                const start = angle + i * seg;
+                const end = start + seg;
+                ctx.beginPath(); ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, r, start, end);
+                ctx.closePath();
+                ctx.fillStyle = p.color; ctx.fill();
+                ctx.strokeStyle = 'white'; ctx.lineWidth = 2; ctx.stroke();
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(start + seg / 2);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 12px Segoe UI';
+                ctx.fillText(p.label, r - 8, 4);
+                ctx.font = '14px serif';
+                ctx.fillText(p.emoji, r - 75, 4);
+                ctx.restore();
+            });
+            // Center circle
+            ctx.beginPath(); ctx.arc(cx, cy, 18, 0, 2*Math.PI);
+            ctx.fillStyle = 'white'; ctx.fill();
+            ctx.strokeStyle = '#8b5cf6'; ctx.lineWidth = 3; ctx.stroke();
+        }
+
+        function openSpinWheel() {
+            if (totalXP < 3000) {
+                document.getElementById('spin-content').innerHTML = `
+                    <div class="spin-locked">
+                        <div style="font-size:40px;margin-bottom:10px;">🔒</div>
+                        <b>Gold Tier Required</b>
+                        <p style="margin:8px 0 0;font-size:13px;">Spend ₹3,000 total to unlock the Lucky Wheel!</p>
+                        <div style="margin-top:10px;font-size:13px;color:var(--neon-violet);font-weight:700;">Your spend: ₹${totalXP.toFixed(0)} / ₹3,000</div>
+                    </div>`;
+            } else {
+                document.getElementById('spin-content').innerHTML = `
+                    <div class="wheel-wrap">
+                        <div class="wheel-ptr">▼</div>
+                        <canvas id="wheelCanvas" width="260" height="260"></canvas>
+                    </div>
+                    <button class="spin-btn" id="spinBtn" onclick="spinWheel()" ${spinUsedToday?'disabled':''}>
+                        ${spinUsedToday ? 'Come Back Tomorrow!' : 'SPIN!'}
+                    </button>
+                    <div class="spin-result" id="spinResult">
+                        <div style="font-size:32px;" id="spinEmoji">🎉</div>
+                        <b id="spinPrizeName"></b>
+                        <p id="spinPrizeDesc" style="font-size:13px;color:#64748b;margin:5px 0 10px;"></p>
+                        <button class="coupon-apply-btn" id="spinApplyBtn" style="display:none;" onclick="applySpinPrize()">⚡ Apply to Bag</button>
+                    </div>`;
+                setTimeout(() => drawWheel(wheelAngle), 50);
+            }
+            document.getElementById('spin-modal').classList.add('open');
+        }
+
+        function spinWheel() {
+            if (isSpinning) return;
+            isSpinning = true;
+            document.getElementById('spinBtn').disabled = true;
+            document.getElementById('spinResult').style.display = 'none';
+
+            const prizeIndex = Math.floor(Math.random() * WHEEL_PRIZES.length);
+            const seg = (2 * Math.PI) / WHEEL_PRIZES.length;
+            const targetAngle = -(prizeIndex * seg + seg / 2);
+            const spins = 5 + Math.random() * 3;
+            const totalRotation = spins * 2 * Math.PI + targetAngle - (wheelAngle % (2 * Math.PI));
+            const finalAngle = wheelAngle + totalRotation;
+
+            const duration = 4000;
+            const start = performance.now();
+            const startAngle = wheelAngle;
+
+            function animate(now) {
+                const elapsed = now - start;
+                const t = Math.min(elapsed / duration, 1);
+                const ease = 1 - Math.pow(1 - t, 4);
+                wheelAngle = startAngle + totalRotation * ease;
+                drawWheel(wheelAngle);
+                if (t < 1) { requestAnimationFrame(animate); }
+                else {
+                    isSpinning = false;
+                    spinUsedToday = true;
+                    spinPrize = WHEEL_PRIZES[prizeIndex];
+                    revealPrize(spinPrize);
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        function revealPrize(prize) {
+            const res = document.getElementById('spinResult');
+            if (!res) return;
+            res.style.display = 'block';
+            document.getElementById('spinEmoji').innerText = prize.emoji;
+            document.getElementById('spinPrizeName').innerText = prize.label;
+            const applyBtn = document.getElementById('spinApplyBtn');
+
+            if (prize.code === null) {
+                document.getElementById('spinPrizeDesc').innerText = "Better luck next time! Come back tomorrow.";
+                applyBtn.style.display = 'none';
+            } else if (prize.code === 'BONUS') {
+                document.getElementById('spinPrizeDesc').innerText = "₹200 added to your wallet! 🎉";
+                walletBalance += 200;
+                updateProfileUI();
+                applyBtn.style.display = 'none';
+                showToast('₹200 bonus added to your wallet! 💰', 'success');
+            } else if (prize.code === 'SHIP') {
+                document.getElementById('spinPrizeDesc').innerText = "Free shipping on your next order!";
+                applyBtn.style.display = 'none';
+                showToast('Free shipping unlocked! 📦', 'success');
+            } else {
+                COUPONS[prize.code] = { discount: prize.discount, minXP: 3000, label: `${Math.round(prize.discount*100)}% OFF (Spin Prize)` };
+                document.getElementById('spinPrizeDesc').innerText = `Code: ${prize.code} — tap below to apply!`;
+                applyBtn.style.display = 'block';
+                showToast(`You won ${prize.label}! 🎉`, 'success');
+            }
+        }
+
+        function applySpinPrize() {
+            if (!spinPrize || !spinPrize.code || !COUPONS[spinPrize.code]) return;
+            document.getElementById('couponInput').value = spinPrize.code;
+            document.getElementById('spin-modal').classList.remove('open');
+            showView('bag-view');
+            applyCoupon();
+        }
+    </script>
+</body>
+</html>
